@@ -8,12 +8,23 @@ const tickerName = document.querySelector("#ticker-name");
 const tickerError = document.querySelector("#ticker-error");
 const metricSearch = document.querySelector("#metric-search");
 const metricSummary = document.querySelector("#metric-summary");
+const lastUpdatedDate = document.querySelector("#last-updated-date");
 
 const escapeHtml = (value) =>
     String(value ?? "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
+
+function updateLastUpdatedDate(stocks) {
+    const latestDate = stocks
+        .slice(0, 100)
+        .reduce((latest, stock) => {
+            const date = stock?.date;
+            return typeof date === "string" && date > latest ? date : latest;
+        }, "");
+    lastUpdatedDate.textContent = latestDate || "Unavailable";
+}
 
 const formatMetricName = (key) =>
     key
@@ -248,6 +259,10 @@ async function loadTickerDetail(ticker) {
         }
 
         const stocks = await stocksResponse.json();
+        if (!Array.isArray(stocks)) {
+            throw new Error("Stock data must be a JSON array.");
+        }
+        updateLastUpdatedDate(stocks);
         const stock = stocks.find((item) => item.ticker === ticker);
         const data = await tickerResponse.json();
 
@@ -274,6 +289,7 @@ async function loadStocks() {
         if (!Array.isArray(stocks)) {
             throw new Error("Stock data must be a JSON array.");
         }
+        updateLastUpdatedDate(stocks);
 
         const table = new Tabulator(tableElement, {
             data: stocks,
@@ -299,6 +315,7 @@ async function loadStocks() {
             );
         });
     } catch (error) {
+        lastUpdatedDate.textContent = "Unavailable";
         errorElement.textContent = error instanceof Error ? error.message : "An unexpected error occurred while loading stocks.";
         errorElement.hidden = false;
     }
