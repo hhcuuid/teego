@@ -2,6 +2,8 @@ package main
 
 import (
 	"errors"
+	"fmt"
+	"log"
 	"os"
 	"testing"
 	"time"
@@ -49,6 +51,14 @@ func TestFullWorkflow(t *testing.T) {
 
 	if err := finnhub.StoreStocks(stocks); err != nil {
 		t.Fatalf("could not store stocks: %v", err)
+	}
+	err = os.WriteFile(fmt.Sprintf("%s/LastUpdated.txt",
+		finnhub.DIR_DATA),
+		[]byte(today),
+		0o644,
+	)
+	if err != nil {
+		log.Fatal(err)
 	}
 
 	if err := github.AddCommitPush(); err != nil {

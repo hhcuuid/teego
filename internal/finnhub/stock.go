@@ -41,6 +41,10 @@ func (c *client) ProcessSymbol(ticker, date string) (Stock, error) {
 		return Stock{}, err
 	}
 
+	Vol10d90d := 0.0
+	if m.AveTradingVolume90 != 0.0 {
+		Vol10d90d = (m.AveTradingVolume10 - m.AveTradingVolume90) / m.AveTradingVolume90 * 100.0
+	}
 	return Stock{
 		Ticker:      ticker,
 		Name:        p2.Name,
@@ -50,7 +54,7 @@ func (c *client) ProcessSymbol(ticker, date string) (Stock, error) {
 		Beta:        m.Metric.Beta,
 		Dividend:    m.Metric.Dividend,
 		PeTTM:       m.Metric.PeTTM,
-		Vol10d90d:   (m.AveTradingVolume10 - m.AveTradingVolume90) / m.AveTradingVolume90 * 100.0,
+		Vol10d90d:   Vol10d90d,
 	}, nil
 }
 

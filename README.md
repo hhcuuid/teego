@@ -2,6 +2,7 @@
 
 ## TODO
 
-1. Work on the web page screen 1, stocks.json
-1. Work on the links pages
-1. Do full update automation
+1. automate deployment
+1. migrate to terraform
+1. convert to WPA
+1. consider non-US stocks ?

@@ -9,6 +9,10 @@ import (
 	"golang.org/x/time/rate"
 )
 
+const (
+	RPM = 50 // 60 is a hard limit
+)
+
 type client struct {
 	hc *http.Client
 	*rate.Limiter
@@ -30,7 +34,7 @@ func NewClient(apiKey string) (*client, error) {
 		&http.Client{
 			Timeout: time.Second * 10,
 		},
-		rate.NewLimiter(rate.Every(time.Minute/58), 1),
+		rate.NewLimiter(rate.Every(time.Minute/RPM), 1),
 		base,
 		apiKey,
 	}, nil

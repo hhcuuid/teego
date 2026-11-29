@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"log"
 	"os"
 	"time"
@@ -12,11 +13,9 @@ import (
 
 func main() {
 	log.Default().SetFlags(
-		log.Ltime |
-			log.LUTC |
-			log.Lshortfile,
+		log.Lshortfile,
 	)
-	log.Default().SetPrefix("teego")
+	log.Default().SetPrefix("teego ")
 	log.Print("@start")
 	start := time.Now()
 	defer func() {
@@ -61,6 +60,15 @@ func main() {
 	if err := finnhub.StoreStocks(stocks); err != nil {
 		log.Fatal(err)
 	}
+	err = os.WriteFile(fmt.Sprintf("%s/LastUpdated.txt",
+		finnhub.DIR_DATA),
+		[]byte(today),
+		0o644,
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	if err := github.AddCommitPush(); err != nil {
 		log.Fatal(err)
 	}

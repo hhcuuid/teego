@@ -16,14 +16,17 @@ const escapeHtml = (value) =>
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
 
-function updateLastUpdatedDate(stocks) {
-    const latestDate = stocks
-        .slice(0, 100)
-        .reduce((latest, stock) => {
-            const date = stock?.date;
-            return typeof date === "string" && date > latest ? date : latest;
-        }, "");
-    lastUpdatedDate.textContent = latestDate || "Unavailable";
+async function loadLastUpdatedDate() {
+    const response = await fetch("data/LastUpdated.txt");
+    if (!response.ok) {
+        throw new Error(`Could not load last-updated date (${response.status}).`);
+    }
+
+    const date = (await response.text()).trim();
+    if (!date) {
+        throw new Error("Last-updated date is empty.");
+    }
+    lastUpdatedDate.textContent = date;
 }
 
 const formatMetricName = (key) =>
@@ -249,6 +252,7 @@ async function loadTickerDetail(ticker) {
         const [stocksResponse, tickerResponse] = await Promise.all([
             fetch("data/stocks.json"),
             fetch(`data/${encodeURIComponent(ticker)}.json`),
+            loadLastUpdatedDate(),
         ]);
 
         if (!stocksResponse.ok) {
@@ -262,7 +266,6 @@ async function loadTickerDetail(ticker) {
         if (!Array.isArray(stocks)) {
             throw new Error("Stock data must be a JSON array.");
         }
-        updateLastUpdatedDate(stocks);
         const stock = stocks.find((item) => item.ticker === ticker);
         const data = await tickerResponse.json();
 
@@ -273,6 +276,7 @@ async function loadTickerDetail(ticker) {
         document.title = `${ticker} | Stock screener | TeeGo`;
         renderDashboard(data);
     } catch (error) {
+        lastUpdatedDate.textContent = "Unavailable";
         tickerError.textContent = error instanceof Error ? error.message : "An unexpected error occurred while loading ticker data.";
         tickerError.hidden = false;
     }
@@ -280,7 +284,10 @@ async function loadTickerDetail(ticker) {
 
 async function loadStocks() {
     try {
-        const response = await fetch("data/stocks.json");
+        const [response] = await Promise.all([
+            fetch("data/stocks.json"),
+            loadLastUpdatedDate(),
+        ]);
         if (!response.ok) {
             throw new Error(`Could not load stocks (${response.status}).`);
         }
@@ -289,8 +296,6 @@ async function loadStocks() {
         if (!Array.isArray(stocks)) {
             throw new Error("Stock data must be a JSON array.");
         }
-        updateLastUpdatedDate(stocks);
-
         const table = new Tabulator(tableElement, {
             data: stocks,
             columns,
