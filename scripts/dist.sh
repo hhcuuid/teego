@@ -21,7 +21,7 @@ CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build \
 
 cat << EOF > "${DIST}/market.sh"
 #!/bin/bash
-export FINNHUB_API_KEY=${FINNUB_API_KEY}
+export FINNHUB_API_KEY=${FINNHUB_API_KEY}
 export GH_TOKEN=${GH_TOKEN}
 nohup ${BASE}/market-linux-amd64 &
 EOF
