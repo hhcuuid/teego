@@ -327,9 +327,60 @@ async function loadStocks() {
 }
 
 const requestedTicker = new URLSearchParams(window.location.search).get("ticker");
+let updateCheckRunning = false;
 
-if (requestedTicker) {
-    loadTickerDetail(requestedTicker.toUpperCase());
-} else {
-    loadStocks();
+async function checkForDataUpdate() {
+    if (!("serviceWorker" in navigator) || updateCheckRunning) return false;
+
+    updateCheckRunning = true;
+    try {
+        const registration = await navigator.serviceWorker.register("service-worker.js");
+        await navigator.serviceWorker.ready;
+
+        if (!navigator.serviceWorker.controller) {
+            await new Promise((resolve) => {
+                navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true });
+            });
+        }
+
+        const worker = registration.active;
+        if (!worker) return false;
+
+        return await new Promise((resolve) => {
+            const channel = new MessageChannel();
+            channel.port1.onmessage = ({ data }) => {
+                channel.port1.close();
+                resolve(data?.updated === true);
+            };
+            worker.postMessage({ type: "CHECK_FOR_DATA_UPDATE" }, [channel.port2]);
+        });
+    } catch (error) {
+        console.error("Could not check for data updates.", error);
+        return false;
+    } finally {
+        updateCheckRunning = false;
+    }
 }
+
+navigator.serviceWorker?.addEventListener("message", ({ data }) => {
+    if (data?.type === "DATA_UPDATED") window.location.reload();
+});
+
+async function checkAndReloadForDataUpdate() {
+    if (await checkForDataUpdate()) window.location.reload();
+}
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) checkAndReloadForDataUpdate();
+});
+window.setInterval(checkAndReloadForDataUpdate, 30 * 60 * 1000);
+
+(async () => {
+    if (await checkForDataUpdate()) return window.location.reload();
+
+    if (requestedTicker) {
+        loadTickerDetail(requestedTicker.toUpperCase());
+    } else {
+        loadStocks();
+    }
+})();

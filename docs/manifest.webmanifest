@@ -1,0 +1,17 @@
+{
+    "name": "TeeGo Stock Screener",
+    "short_name": "TeeGo",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#161616",
+    "theme_color": "#161616",
+    "icons": [
+        {
+            "src": "cactus.svg",
+            "sizes": "any",
+            "type": "image/svg+xml",
+            "purpose": "any maskable"
+        }
+    ]
+}
