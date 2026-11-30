@@ -43,7 +43,7 @@ const columns = [
     {
         title: "Ticker",
         field: "ticker",
-        minWidth: 240,
+        minWidth: 250,
         widthGrow: 2,
         hozAlign: "left",
         formatter: (cell) => {
