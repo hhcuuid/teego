@@ -83,7 +83,7 @@ h1 {
     margin: 0;
     color: var(--gray10);
     font-weight: 400;
-    font-size: 2.4rem;
+    font-size: 2rem;
 }
 
 .last-updated {
@@ -222,6 +222,12 @@ h1 {
 .ticker-detail .back-link:hover {
     color: var(--teal20);
     text-decoration: underline;
+}
+
+#stock-table .ticker-industry,
+#stock-table .ticker-name {
+    color: var(--gray40);
+    font-size: 0.8rem;
 }
 
 #stock-table .tabulator-cell[tabulator-field="mcapbillion"],

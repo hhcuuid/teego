@@ -43,25 +43,33 @@ const columns = [
     {
         title: "Ticker",
         field: "ticker",
-        minWidth: 220,
+        minWidth: 240,
         widthGrow: 2,
         hozAlign: "left",
         formatter: (cell) => {
             const data = cell.getRow().getData();
             const ticker = escapeHtml(data.ticker);
-            return `<a class="ticker-link" href="?ticker=${encodeURIComponent(data.ticker ?? "")}">${ticker}</a> | ${escapeHtml(data.industry)}<br>${escapeHtml(data.name)}`;
+            return `<a class="ticker-link" href="?ticker=${encodeURIComponent(data.ticker ?? "")}">${ticker}</a><span class="ticker-industry"> | ${escapeHtml(data.industry)}</span><br><span class="ticker-name">${escapeHtml(data.name)}</span>`;
         },
     },
     {
-        title: "Market cap (B)",
+        title: "MCap (B)",
         field: "mcapbillion",
         sorter: "number",
-        minWidth: 135,
+        minWidth: 110,
         hozAlign: "right",
         formatter: "money",
         formatterParams: { decimalPlaces: 2, symbol: "$", symbolAfter: false },
     },
-    { title: "Beta", field: "beta", sorter: "number", minWidth: 90, hozAlign: "right", formatter: "money", formatterParams: { decimalPlaces: 2, symbol: "" } },
+    {
+        title: "Beta",
+        field: "beta",
+        sorter: "number",
+        minWidth: 100,
+        hozAlign: "right",
+        formatter: "money",
+        formatterParams: { decimalPlaces: 2, symbol: "" }
+    },
     {
         title: "Dividend",
         field: "dividend",
@@ -71,12 +79,20 @@ const columns = [
         formatter: "money",
         formatterParams: { decimalPlaces: 2, symbol: "$", symbolAfter: false },
     },
-    { title: "P/E (TTM)", field: "pettm", sorter: "number", minWidth: 110, hozAlign: "right", formatter: "money", formatterParams: { decimalPlaces: 2, symbol: "" } },
     {
-        title: "10d vs 90d vol. (%)",
+        title: "P/E (TTM)",
+        field: "pettm",
+        sorter: "number",
+        minWidth: 110,
+        hozAlign: "right",
+        formatter: "money",
+        formatterParams: { decimalPlaces: 2, symbol: "" }
+    },
+    {
+        title: "10d/90d (Vol)",
         field: "vol10d90d",
         sorter: "number",
-        minWidth: 170,
+        minWidth: 140,
         hozAlign: "right",
         formatter: "money",
         formatterParams: { decimalPlaces: 2, symbol: "%", symbolAfter: true },
