@@ -213,13 +213,13 @@ h1 {
 }
 
 #stock-table .ticker-link,
-.ticker-detail .back-link {
+#ticker-name {
     color: var(--teal30);
     text-decoration: none;
 }
 
 #stock-table .ticker-link:hover,
-.ticker-detail .back-link:hover {
+#ticker-name:hover {
     color: var(--teal20);
     text-decoration: underline;
 }
@@ -263,13 +263,6 @@ h1 {
 .ticker-detail-heading {
     padding: 20px 24px;
     border-bottom: 1px solid var(--gray80);
-}
-
-.back-link {
-    display: inline-block;
-    margin-right: 12px;
-    vertical-align: 0.08em;
-    font-size: 0.8em;
 }
 
 .ticker-meta {

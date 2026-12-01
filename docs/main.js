@@ -16,6 +16,19 @@ const escapeHtml = (value) =>
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;");
 
+function tickerLinkHref(ticker) {
+    const params = new URLSearchParams(window.location.search);
+    params.set("ticker", String(ticker ?? ""));
+    return `?${params}`;
+}
+
+function updateTickerReturnLink() {
+    const params = new URLSearchParams(window.location.search);
+    params.delete("ticker");
+    const query = params.toString();
+    tickerName.href = query ? `./?${query}` : "./";
+}
+
 async function loadLastUpdatedDate() {
     const response = await fetch("data/LastUpdated.txt");
     if (!response.ok) {
@@ -49,7 +62,8 @@ const columns = [
         formatter: (cell) => {
             const data = cell.getRow().getData();
             const ticker = escapeHtml(data.ticker);
-            return `<a class="ticker-link" href="?ticker=${encodeURIComponent(data.ticker ?? "")}">${ticker}</a><span class="ticker-industry"> | ${escapeHtml(data.industry)}</span><br><span class="ticker-name">${escapeHtml(data.name)}</span>`;
+            const href = escapeHtml(tickerLinkHref(data.ticker));
+            return `<a class="ticker-link" href="${href}">${ticker}</a><span class="ticker-industry"> | ${escapeHtml(data.industry)}</span><br><span class="ticker-name">${escapeHtml(data.name)}</span>`;
         },
     },
     {
@@ -223,6 +237,7 @@ function createMetricCard(name, rawPoints, type) {
 
 function renderDashboard(series) {
     metricSearch.value = new URLSearchParams(window.location.search).get("metricSearch") ?? "";
+    updateTickerReturnLink();
 
     const counts = {};
     ["annual", "quarterly"].forEach((type) => {
@@ -263,6 +278,7 @@ function renderDashboard(series) {
             url.searchParams.delete("metricSearch");
         }
         window.history.replaceState(null, "", url);
+        updateTickerReturnLink();
         applySearch();
     });
     applySearch();
@@ -357,6 +373,10 @@ async function loadStocks() {
                 url.searchParams.delete("search");
             }
             window.history.replaceState(null, "", url);
+            tableElement.querySelectorAll(".ticker-link").forEach((link) => {
+                const ticker = new URL(link.href).searchParams.get("ticker");
+                link.href = tickerLinkHref(ticker);
+            });
             applySearch();
         });
         applySearch();
