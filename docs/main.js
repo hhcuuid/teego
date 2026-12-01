@@ -91,7 +91,7 @@ const columns = [
         minWidth: 110,
         hozAlign: "right",
         formatter: "money",
-        formatterParams: { decimalPlaces: 2, symbol: "$", symbolAfter: false },
+        formatterParams: { decimalPlaces: 2, symbol: "%", symbolAfter: false },
     },
     {
         title: "P/E (TTM)",
