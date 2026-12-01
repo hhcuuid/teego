@@ -267,7 +267,9 @@ h1 {
 
 .back-link {
     display: inline-block;
-    margin-bottom: 16px;
+    margin-right: 12px;
+    vertical-align: 0.08em;
+    font-size: 0.8em;
 }
 
 .ticker-meta {

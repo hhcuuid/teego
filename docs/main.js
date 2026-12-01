@@ -43,7 +43,7 @@ const columns = [
     {
         title: "Ticker",
         field: "ticker",
-        minWidth: 250,
+        minWidth: 260,
         widthGrow: 2,
         hozAlign: "left",
         formatter: (cell) => {
@@ -222,6 +222,8 @@ function createMetricCard(name, rawPoints, type) {
 }
 
 function renderDashboard(series) {
+    metricSearch.value = new URLSearchParams(window.location.search).get("metricSearch") ?? "";
+
     const counts = {};
     ["annual", "quarterly"].forEach((type) => {
         const grid = document.getElementById(`${type}-grid`);
@@ -253,7 +255,16 @@ function renderDashboard(series) {
             `${visibleTotal} chart${visibleTotal === 1 ? "" : "s"} · ${counts.annual} annual + ${counts.quarterly} quarterly`;
     }
 
-    metricSearch.addEventListener("input", applySearch);
+    metricSearch.addEventListener("input", () => {
+        const url = new URL(window.location.href);
+        if (metricSearch.value.trim()) {
+            url.searchParams.set("metricSearch", metricSearch.value);
+        } else {
+            url.searchParams.delete("metricSearch");
+        }
+        window.history.replaceState(null, "", url);
+        applySearch();
+    });
     applySearch();
 }
 
@@ -312,18 +323,20 @@ async function loadStocks() {
         if (!Array.isArray(stocks)) {
             throw new Error("Stock data must be a JSON array.");
         }
+        searchInput.value = new URLSearchParams(window.location.search).get("search") ?? "";
+
         const table = new Tabulator(tableElement, {
             data: stocks,
             columns,
+            columnDefaults: { resizable: false },
             layout: "fitColumns",
-            resizableColumns: false,
             height: "100%",
             responsiveLayout: "hide",
             placeholder: "No stocks match your search.",
             initialSort: [{ column: "ticker", dir: "asc" }],
         });
 
-        searchInput.addEventListener("input", () => {
+        const applySearch = () => {
             const query = searchInput.value.trim().toLowerCase();
             if (!query) {
                 table.clearFilter();
@@ -334,7 +347,19 @@ async function loadStocks() {
                 [data.ticker, data.name, data.industry]
                     .some((value) => String(value ?? "").toLowerCase().includes(query)),
             );
+        };
+
+        searchInput.addEventListener("input", () => {
+            const url = new URL(window.location.href);
+            if (searchInput.value.trim()) {
+                url.searchParams.set("search", searchInput.value);
+            } else {
+                url.searchParams.delete("search");
+            }
+            window.history.replaceState(null, "", url);
+            applySearch();
         });
+        applySearch();
     } catch (error) {
         lastUpdatedDate.textContent = "Unavailable";
         errorElement.textContent = error instanceof Error ? error.message : "An unexpected error occurred while loading stocks.";
