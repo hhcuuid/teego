@@ -1,10 +1,12 @@
-const SHELL_CACHE = "teego-shell-v1";
+const SHELL_CACHE = "teego-shell-v2";
 const VERSION_CACHE = "teego-data-version";
 const DATA_CACHE_PREFIX = "teego-data-cache-";
 const SHELL_ASSETS = [
     "./",
     "./index.html",
+    "./industries.html",
     "./main.js",
+    "./industries.js",
     "./styles.css",
     "./manifest.webmanifest",
     "./cactus.svg",

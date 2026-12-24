@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#161616" />
+    <title>Industries | TeeGo</title>
+    <link rel="icon" type="image/svg+xml" href="cactus.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/css/tabulator.min.css" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <main class="page">
+        <header class="page-header">
+            <div>
+                <h1><a class="page-title-link" href="./">Industries</a></h1>
+                <p class="last-updated">Last updated <span id="last-updated-date">Loading…</span></p>
+            </div>
+        </header>
+
+        <section class="table-panel" aria-label="Industry data">
+            <div id="industry-table" class="data-table"></div>
+            <p id="table-error" class="table-error" role="alert" hidden></p>
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+    <script src="industries.js"></script>
+</body>
+
+</html>
